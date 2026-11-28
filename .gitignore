@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Raw competition data that may not be redistributed (see data/README.md)
+data/raw/zindi/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
