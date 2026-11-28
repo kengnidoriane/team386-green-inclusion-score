@@ -1,0 +1,57 @@
+{
+  "country": [
+    "Kenya",
+    "Rwanda",
+    "Tanzania",
+    "Uganda"
+  ],
+  "location_type": [
+    "Rural",
+    "Urban"
+  ],
+  "cellphone_access": [
+    "No",
+    "Yes"
+  ],
+  "gender_of_respondent": [
+    "Female",
+    "Male"
+  ],
+  "relationship_with_head": [
+    "Child",
+    "Head of Household",
+    "Other non-relatives",
+    "Other relative",
+    "Parent",
+    "Spouse"
+  ],
+  "marital_status": [
+    "Divorced/Seperated",
+    "Dont know",
+    "Married/Living together",
+    "Single/Never Married",
+    "Widowed"
+  ],
+  "education_level": [
+    "No formal education",
+    "Other/Dont know/RTA",
+    "Primary education",
+    "Secondary education",
+    "Tertiary education",
+    "Vocational/Specialised training"
+  ],
+  "job_type": [
+    "Dont Know/Refuse to answer",
+    "Farming and Fishing",
+    "Formally employed Government",
+    "Formally employed Private",
+    "Government Dependent",
+    "Informally employed",
+    "No Income",
+    "Other Income",
+    "Remittance Dependent",
+    "Self employed"
+  ],
+  "household_size": "number",
+  "age_of_respondent": "number"
+}
