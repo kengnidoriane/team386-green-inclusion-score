@@ -95,7 +95,7 @@ elif page == "Score simulator":
     st.title("Score a profile")
     st.caption("The AI explains its result. A human makes the final decision. The score is used to reach "
                "excluded people first, never to refuse anyone. Model trained on survey data from Kenya, "
-               "Rwanda, Tanzania and Uganda.")
+               "Rwanda, Tanzania and Uganda; it is not valid for other countries.")
 
     col1, col2 = st.columns(2)
     with col1:
@@ -124,7 +124,9 @@ elif page == "Score simulator":
         if profile is not None:
             proba, reasons = model.predict(profile)
             inclusion = round(100 * proba)
-            st.metric("Likelihood of using formal financial services", f"{inclusion} / 100")
+            st.metric("Inclusion ranking score", f"{inclusion} / 100")
+            st.caption("A ranking from 0 to 100, not a probability: a higher score means the profile is more "
+                       "similar to people who have an account. Use it to decide who to reach first.")
             if reasons:
                 st.write("**Main reasons:** " + "; ".join(reasons))
             name, action = SEGMENTS[(inclusion >= 50, sustainability >= 50)]
