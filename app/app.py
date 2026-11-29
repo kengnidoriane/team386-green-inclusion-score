@@ -141,8 +141,9 @@ else:
     st.markdown(
         "- **Data:** Financial Inclusion in Africa, Global Findex 2025, World Bank Enterprise Surveys "
         "(details in data/SOURCES.md).\n"
-        "- **Model:** to complete (algorithm, metrics, fairness check).\n"
         "- **Limits:** survey data, not real customers; self-declared sustainability score; "
         "the tool supports decisions, it does not make them.\n"
         "- **Privacy:** the app stores no personal data."
     )
+    st.subheader("The inclusion model")
+    st.markdown((ROOT / "docs" / "model_card.md").read_text(encoding="utf-8"))
