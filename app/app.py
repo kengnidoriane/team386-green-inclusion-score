@@ -53,6 +53,7 @@ if page == "Dashboard":
         st.info("Country data not loaded yet: run `python src/build_country_index.py` (see data/README.md).")
     else:
         if "region" in df.columns:
+            df["region"] = df["region"].astype(str).str.strip()  # the API adds trailing spaces
             regions = ["All regions"] + sorted(df["region"].dropna().unique().tolist())
             default = regions.index("Sub-Saharan Africa") if "Sub-Saharan Africa" in regions else 0
             region = st.selectbox("Region", regions, index=default)
@@ -65,21 +66,29 @@ if page == "Dashboard":
             y_mid = both["sustainability_score"].median()
             focus = {"LBR": "Liberia", "NGA": "Nigeria"}
             both = both.assign(highlight=both["iso3"].map(focus).fillna("Other countries"))
-            fig = px.scatter(both, x="inclusion_score", y="sustainability_score", text="country",
-                             color="highlight", hover_data=["account_ownership_year", "firms_bank_loan"],
+            # names written only for the focus countries; the others appear on hover
+            both = both.assign(label=both["country"].where(both["highlight"] != "Other countries", ""))
+            fig = px.scatter(both, x="inclusion_score", y="sustainability_score", text="label",
+                             color="highlight", hover_name="country",
+                             hover_data={"label": False, "highlight": False,
+                                         "account_ownership_year": True, "firms_bank_loan": True},
+                             color_discrete_map={"Other countries": "#9aa5b1", "Liberia": "#1f77b4",
+                                                 "Nigeria": "#2ca02c"},
                              labels={"inclusion_score": "Adults with an account (%)",
                                      "sustainability_score": "Firms with energy management measures (%)"})
             fig.add_hline(y=y_mid, line_dash="dash")
             fig.add_vline(x=x_mid, line_dash="dash")
-            fig.update_traces(textposition="top center")
+            fig.update_traces(textposition="top center", marker={"size": 11})
+            fig.update_layout(legend_title_text="")
             st.plotly_chart(fig, width="stretch")
-            st.caption("Dashed lines = medians of the countries shown. Top-left: sustainable potential "
+            st.caption("Hover a point to see the country. Dashed lines = medians of the countries shown. Top-left: sustainable potential "
                        "but low inclusion, the priority for green inclusive finance.")
 
         missing = df[df["sustainability_score"].isna()]
         if not missing.empty:
-            st.write(f"{len(missing)} countries have inclusion data but no firm sustainability survey yet "
-                     "(shown in the table only).")
+            n = len(missing)
+            st.write(f"{n} {'country has' if n == 1 else 'countries have'} inclusion data but no firm "
+                     "sustainability survey yet (shown in the table only).")
         st.dataframe(df, width="stretch")
 
 elif page == "Score simulator":
