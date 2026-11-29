@@ -46,23 +46,47 @@ def load_csv(name: str):
 
 if page == "Dashboard":
     st.title("Financial inclusion and sustainable potential by country")
+    st.caption("Inclusion: adults with an account (Global Findex). Sustainable potential: firms adopting "
+               "energy management measures (World Bank Enterprise Surveys). Latest year available per country.")
     df = load_csv("country_index.csv")
     if df is None:
-        st.info("Country data not loaded yet: add data/processed/country_index.csv (see data/README.md).")
+        st.info("Country data not loaded yet: run `python src/build_country_index.py` (see data/README.md).")
     else:
-        if {"inclusion_score", "sustainability_score", "country"}.issubset(df.columns):
-            fig = px.scatter(df, x="inclusion_score", y="sustainability_score", text="country",
-                             labels={"inclusion_score": "Financial inclusion (0–100)",
-                                     "sustainability_score": "Sustainable potential (0–100)"})
-            fig.add_hline(y=50, line_dash="dash")
-            fig.add_vline(x=50, line_dash="dash")
+        if "region" in df.columns:
+            regions = ["All regions"] + sorted(df["region"].dropna().unique().tolist())
+            default = regions.index("Sub-Saharan Africa") if "Sub-Saharan Africa" in regions else 0
+            region = st.selectbox("Region", regions, index=default)
+            if region != "All regions":
+                df = df[df["region"] == region]
+
+        both = df.dropna(subset=["inclusion_score", "sustainability_score"])
+        if not both.empty:
+            x_mid = both["inclusion_score"].median()
+            y_mid = both["sustainability_score"].median()
+            focus = {"LBR": "Liberia", "NGA": "Nigeria"}
+            both = both.assign(highlight=both["iso3"].map(focus).fillna("Other countries"))
+            fig = px.scatter(both, x="inclusion_score", y="sustainability_score", text="country",
+                             color="highlight", hover_data=["account_ownership_year", "firms_bank_loan"],
+                             labels={"inclusion_score": "Adults with an account (%)",
+                                     "sustainability_score": "Firms with energy management measures (%)"})
+            fig.add_hline(y=y_mid, line_dash="dash")
+            fig.add_vline(x=x_mid, line_dash="dash")
             fig.update_traces(textposition="top center")
             st.plotly_chart(fig, width="stretch")
+            st.caption("Dashed lines = medians of the countries shown. Top-left: sustainable potential "
+                       "but low inclusion, the priority for green inclusive finance.")
+
+        missing = df[df["sustainability_score"].isna()]
+        if not missing.empty:
+            st.write(f"{len(missing)} countries have inclusion data but no firm sustainability survey yet "
+                     "(shown in the table only).")
         st.dataframe(df, width="stretch")
 
 elif page == "Score simulator":
     st.title("Score a profile")
-    st.caption("The AI explains its result. A human makes the final decision.")
+    st.caption("The AI explains its result. A human makes the final decision. The score is used to reach "
+               "excluded people first, never to refuse anyone. Model trained on survey data from Kenya, "
+               "Rwanda, Tanzania and Uganda.")
 
     col1, col2 = st.columns(2)
     with col1:
@@ -72,7 +96,8 @@ elif page == "Score simulator":
             for field, options in model.feature_options().items():
                 label = field.replace("_", " ").capitalize()
                 if options == "number":
-                    profile[field] = st.number_input(label, min_value=0, value=30)
+                    default = 4 if field == "household_size" else 30
+                    profile[field] = st.number_input(label, min_value=0, max_value=100, value=default)
                 else:
                     profile[field] = st.selectbox(label, options)
         else:
