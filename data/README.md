@@ -1,25 +1,41 @@
 # How to get the data
 
-Put every raw file in `data/raw/` with the names below. Cleaned files produced by the notebooks go in `data/processed/`.
+Raw files go in `data/raw/`. Cleaned files produced by the notebooks and scripts go in `data/processed/`.
 
 ## 1. Financial Inclusion in Africa (individual level) – Faith
 - Download: https://zindi.africa/competitions/financial-inclusion-in-africa/data (free Zindi account)
 - Save as: `data/raw/zindi/Train.csv`, `data/raw/zindi/Test.csv`, `data/raw/zindi/VariableDefinition.csv`
-- This folder is NOT pushed to GitHub (see `.gitignore`): competition data may not be redistributed. Check the competition rules; if sharing is allowed, remove the line from `.gitignore`.
+- This folder is NOT pushed to GitHub (see `.gitignore`): competition data may not be redistributed.
 
-## 2. Global Findex 2025 (country level) – Doriane
-- Page: https://www.worldbank.org/en/publication/globalfindex/download-data
-- Click "Country-level data: Excel (.csv)"
-- Save as: `data/raw/findex_2025_country.csv`
+## 2. Country data (World Bank, CC BY 4.0) – Doriane
+Run from the repository root:
 
-## 3. World Bank Enterprise Surveys (country level) – Doriane
-On each indicator page, click "Download" then "CSV":
-- Energy management measures: https://data.worldbank.org/indicator/IC.FRM.ENGM.ZS → save as `data/raw/es_energy_management.csv`
-- Firms with a bank loan/line of credit: https://data.worldbank.org/indicator/IC.FRM.BNKL.ZS → save as `data/raw/es_bank_loan.csv`
+```bash
+python src/build_country_index.py
+```
 
-World Bank indicators are published under CC BY 4.0: they can be shared with a citation.
+It builds `data/processed/country_index.csv` from three World Bank indicators:
 
-## Processed files expected by the app
-- `data/processed/country_index.csv`: one row per country with `country`, `iso3`, `inclusion_score`, `sustainability_score` (0–100) and any other indicator used
-- `models/inclusion_model.pkl`: trained model
-- `models/feature_options.json`: the input fields of the model and their allowed values (used by the simulator)
+| Code | Indicator | Source |
+| --- | --- | --- |
+| FX.OWN.TOTL.ZS | Account ownership (% of people aged 15+) | Global Findex |
+| IC.FRM.ENGM.ZS | Firms adopting energy management measures to reduce emissions (% of firms) | Enterprise Surveys |
+| IC.FRM.BNKL.ZS | Firms with a bank loan/line of credit (% of firms) | Enterprise Surveys |
+
+### Plan B: if the script cannot reach the World Bank API
+For each of the 3 indicators:
+1. Open `https://data.worldbank.org/indicator/<CODE>` (for example https://data.worldbank.org/indicator/FX.OWN.TOTL.ZS).
+2. Click **Download** then **CSV**. You get a zip file.
+3. Unzip it into `data/raw/manual/`.
+
+You must end up with, in `data/raw/manual/`:
+- `API_FX.OWN.TOTL.ZS_...csv`
+- `API_IC.FRM.ENGM.ZS_...csv`
+- `API_IC.FRM.BNKL.ZS_...csv`
+- at least one `Metadata_Country_...csv` (it comes in each zip)
+
+Then run the script again: it uses these files automatically.
+
+## Files used by the app
+- `data/processed/country_index.csv`: one row per country (inclusion and sustainability scores)
+- `models/inclusion_model.pkl` and `models/feature_options.json`: the inclusion model
