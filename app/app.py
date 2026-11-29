@@ -134,7 +134,69 @@ elif page == "Score simulator":
 
 elif page == "Impact":
     st.title("Expected impact")
-    st.write("Impact metrics and assumptions: see docs/impact_assessment.md. To complete with our results.")
+    df = load_csv("country_index.csv")
+    if df is None:
+        st.info("Country data not loaded yet: run `python src/build_country_index.py`.")
+        st.stop()
+    df["region"] = df["region"].astype(str).str.strip()
+    ssa = df[df["region"] == "Sub-Saharan Africa"]
+    both = ssa.dropna(subset=["inclusion_score", "sustainability_score"])
+    x_mid, y_mid = both["inclusion_score"].median(), both["sustainability_score"].median()
+    priority = both[(both["sustainability_score"] >= y_mid) & (both["inclusion_score"] < x_mid)]
+    unfunded = (both["sustainability_score"] > both["firms_bank_loan"]).sum()
+
+    st.subheader("1. The size of the problem in Sub-Saharan Africa")
+    c1, c2, c3, c4 = st.columns(4)
+    c1.metric("Median share of adults with an account", f"{ssa['inclusion_score'].median():.0f}%")
+    c2.metric("Countries where most adults have no account",
+              f"{(ssa['inclusion_score'] < 50).sum()} of {len(ssa)}")
+    c3.metric("Priority countries", f"{len(priority)}",
+              help="Sustainable potential above the regional median, inclusion below it")
+    c4.metric("Countries where green effort outpaces bank credit", f"{unfunded} of {len(both)}",
+              help="More firms use energy management measures than have a bank loan")
+    st.caption("Source: Global Findex and World Bank Enterprise Surveys, latest year available per country.")
+
+    st.subheader("2. Who is left out (survey of 23,524 adults in Kenya, Rwanda, Tanzania and Uganda)")
+    s1, s2, s3 = st.columns(3)
+    s1.metric("Adults without a bank account", "86%")
+    s2.metric("Rural women with a bank account", "8.5%", "vs 23.0% for urban men", delta_color="off")
+    s3.metric("Adults without a phone who have a bank account", "1.7%", "vs 18.4% with a phone",
+              delta_color="off")
+
+    st.subheader("3. Priority countries for green inclusive finance")
+    st.dataframe(
+        priority.sort_values("sustainability_score", ascending=False)[
+            ["country", "inclusion_score", "sustainability_score", "firms_bank_loan"]
+        ].rename(columns={"country": "Country", "inclusion_score": "Adults with an account (%)",
+                          "sustainability_score": "Firms with energy measures (%)",
+                          "firms_bank_loan": "Firms with a bank loan (%)"}).round(1),
+        hide_index=True, width="stretch")
+
+    st.subheader("4. Scenario: a fintech uses the score in one country")
+    st.caption("Every assumption is visible and can be changed. Results are estimates, not forecasts.")
+    names = sorted(both["country"].tolist())
+    country = st.selectbox("Country", names, index=names.index("Liberia") if "Liberia" in names else 0)
+    row = both[both["country"] == country].iloc[0]
+    a1, a2 = st.columns(2)
+    with a1:
+        scored = st.number_input("Adults scored by the fintech", min_value=1000, value=100000, step=10000)
+        green_share = st.slider("Share of excluded adults with sustainable practices (%)", 0, 100,
+                                int(round(row["sustainability_score"])),
+                                help="Default: share of firms using energy management measures in this country")
+    with a2:
+        uptake = st.slider("Share who accept the offer (%) – assumption", 0, 100, 30)
+        loan = st.number_input("Average micro-loan (USD) – set by the lender", min_value=10, value=150, step=10)
+
+    excluded = scored * (100 - row["inclusion_score"]) / 100
+    green_excluded = excluded * green_share / 100
+    new_clients = green_excluded * uptake / 100
+    r1, r2, r3, r4 = st.columns(4)
+    r1.metric("Excluded adults found", f"{excluded:,.0f}")
+    r2.metric("Priority: sustainable but excluded", f"{green_excluded:,.0f}")
+    r3.metric("New clients with a green micro-loan", f"{new_clients:,.0f}")
+    r4.metric("Credit directed to sustainable practices", f"${new_clients * loan:,.0f}")
+    st.caption(f"{country}: {row['inclusion_score']:.0f}% of adults have an account; "
+               f"{row['sustainability_score']:.0f}% of firms use energy management measures.")
 
 else:
     st.title("Data, method and limits")
