@@ -257,8 +257,8 @@ if page == "Overview":
     st.subheader("How it works")
     st.markdown(
         '<div class="cards">'
-        '<div class="card"><p class="num">1</p><h4>Inclusion score</h4><p>A machine learning model estimates how '
-        'likely a person is to use formal financial services, and explains why.</p></div>'
+        '<div class="card"><p class="num">1</p><h4>Inclusion score</h4><p>A machine learning model ranks people '
+        'from 0 to 100 by how close they are to adults who have a bank account, and explains why.</p></div>'
         '<div class="card"><p class="num">2</p><h4>Sustainable potential</h4><p>A short, transparent checklist '
         'of practices, with country context from World Bank data on firms.</p></div>'
         '<div class="card"><p class="num">3</p><h4>Segment and action</h4><p>Four segments, each with a clear '
@@ -456,11 +456,11 @@ elif page == "Score simulator":
                 inc, sus = result["inclusion"], result["sustainability"]
                 name, action = SEGMENTS[(inc >= 50, sus >= 50)]
                 st.markdown(segment_card(name, action, "Segment · recommended action"), unsafe_allow_html=True)
-                inc_meaning = ("Likely already uses formal finance" if inc >= 50
-                               else "Likely excluded: reach out first")
+                inc_meaning = ("Profile close to account holders" if inc >= 50
+                               else "Profile close to excluded adults: reach out first")
                 sus_meaning = "High potential" if sus >= 50 else "Low potential"
                 a, b = st.columns(2)
-                a.markdown(f'<div class="score"><p class="name">Inclusion score</p><p class="value">{inc}/100</p>'
+                a.markdown(f'<div class="score"><p class="name">Inclusion ranking score</p><p class="value">{inc}/100</p>'
                            f'<div class="bar"><div style="width:{inc}%"></div></div>'
                            f'<p class="meaning">{inc_meaning}</p></div>', unsafe_allow_html=True)
                 b.markdown(f'<div class="score"><p class="name">Sustainable potential</p><p class="value">{sus}/100</p>'
@@ -480,7 +480,9 @@ elif page == "Score simulator":
                         else:
                             rows.append(f'<div class="reason"><span>{pretty(reason)}</span></div>')
                     st.markdown("".join(rows), unsafe_allow_html=True)
-                st.caption("Model trained on survey data from Kenya, Rwanda, Tanzania and Uganda. "
+                st.caption("The inclusion score is a ranking from 0 to 100, not a probability: a higher score means "
+                           "the profile is more similar to people who have an account. Model trained on survey data "
+                           "from Kenya, Rwanda, Tanzania and Uganda; it is not valid for other countries. "
                            "The score is used to reach excluded people first, never to refuse anyone.")
 
 # ---------------- Impact ----------------
@@ -586,25 +588,27 @@ else:
         "| [World Bank Enterprise Surveys](https://www.enterprisesurveys.org/en/data) | Country | "
         "Firms with energy management measures; firms with a bank loan |"
     )
-    st.subheader("Method")
+    st.subheader("The inclusion model")
     stat_cards([
         ("0.865", "ROC-AUC, logistic regression (kept: explainable)"),
         ("0.872", "ROC-AUC, random forest"),
         ("0.50", "ROC-AUC, baseline"),
     ])
+    card = ROOT / "docs" / "model_card.md"
+    if card.exists():
+        st.markdown(card.read_text(encoding="utf-8"))
+    st.subheader("Segments")
     st.markdown(
-        "- We kept **logistic regression**: almost as accurate as the random forest, and every factor's "
-        "direction and weight is visible.\n"
-        "- For each person, the simulator shows the **3 factors** that weigh most on the score.\n"
-        "- **Segments**: a person's score counts as high from 50/100 (practices: 3 of 5); a country is compared "
-        "with the medians of the countries shown.\n"
-        "- **Fairness check** by gender and by rural or urban location."
+        "- A person's inclusion score counts as high from 50/100; sustainable potential counts as high from "
+        "3 of the 5 practices.\n"
+        "- A country is compared with the medians of the countries shown on the dashboard."
     )
     st.subheader("Limits")
     st.markdown(
         "- **Survey data, not real customers**: the model shows patterns; it does not decide who gets a loan.\n"
         "- **Weaker where the need is greatest**: it finds 67% of account holders in rural areas versus 84% "
         "in towns, so a person validates every case and outreach is stronger there.\n"
+        "- **Four countries only**: the model covers Kenya, Rwanda, Tanzania and Uganda (surveys from 2016 to 2018).\n"
         "- **Self-declared practices**: the checklist is simple and visible; a pilot would verify it with "
         "transaction data.\n"
         "- **Definitions differ**: the survey counts bank accounts only; Global Findex also counts mobile money.\n"

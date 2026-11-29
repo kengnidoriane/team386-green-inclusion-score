@@ -19,7 +19,7 @@ Track question: *How can financial technology providers expand access to financi
 
 ## 2. Our solution
 
-1. **Inclusion model** – a machine learning model that gives each person an inclusion score from 0 to 100 (how likely they are to have a bank account) and explains the 3 main reasons.
+1. **Inclusion model** – a machine learning model that gives each person an inclusion ranking score from 0 to 100 (a ranking, not a probability: a higher score means the profile is closer to people who have a bank account) and explains the 3 main reasons.
 2. **Sustainability potential** – a transparent score from the person's practices (short checklist), with country context from World Bank data on firms' green practices and access to bank loans.
 3. **2x2 segmentation** – inclusion x sustainability gives 4 segments, each with a recommended action for the fintech. Priority segment: *sustainable but excluded*.
 4. **Web app** – dashboard by country, score simulator, impact page, data and limits page.
@@ -43,7 +43,7 @@ Principle: the AI explains its result and a human makes the final decision. The 
 │   └── processed/                 country_index.csv used by the app
 ├── notebooks/                     01_eda, 02_inclusion_model
 ├── models/                        inclusion_model.pkl and feature_options.json
-├── docs/                          project proposal, impact assessment, pitch deck (PDF)
+├── docs/                          model card, project proposal, impact assessment, pitch deck (PDF)
 └── requirements.txt
 ```
 
@@ -63,7 +63,7 @@ Note: the survey measures bank accounts only, while Global Findex also counts mo
 
 1. **Exploration** (`notebooks/01_eda.ipynb`): 23,524 adults, no missing values; account rates by country, gender, location, education and job type.
 2. **Inclusion model** (`notebooks/02_inclusion_model.ipynb`): 80/20 stratified split. Baseline (majority class): ROC-AUC 0.50. Logistic regression: ROC-AUC 0.865, F1 0.507. Random forest: ROC-AUC 0.872, F1 0.527. We kept **logistic regression**: almost as accurate and fully explainable (each factor's direction and weight).
-3. **Explainability**: for each person, the app shows the 3 factors that weigh most on the score.
+3. **Explainability**: for each person, the app shows the 3 factors that weigh most on the score. Full details in the [model card](docs/model_card.md).
 4. **Fairness check**: recall and ROC-AUC by gender and by rural/urban location.
 5. **Country index** (`src/build_country_index.py`): latest available year per country for account ownership, firms with energy management measures and firms with a bank loan; 158 countries, 136 with both scores.
 6. **Segmentation**: for a country, both scores are compared with the medians of its region; for a person, a score of 50 or more counts as high (for practices: 3 of the 5). This gives the 4 segments.
@@ -104,6 +104,7 @@ Tested with Python 3.13 and Streamlit 1.67. The notebooks need the survey file i
 ## 10. Limitations and ethics
 
 - Survey data, not real customer data: the model shows patterns, it does not decide who gets a loan.
+- The model covers Kenya, Rwanda, Tanzania and Uganda only (surveys from 2016 to 2018). Extending it to Liberia or Nigeria means training and testing a new model, for example on Global Findex 2025 individual data.
 - The score is used for outreach to excluded people, never to refuse credit. A human validates every decision.
 - Gender and family status appear among the model's factors because exclusion is concentrated in these groups; they are used to reach these groups first.
 - The sustainability score is self-declared and simple by design: it is explained, not hidden.

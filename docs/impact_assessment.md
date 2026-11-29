@@ -60,7 +60,7 @@ A pilot would also verify the self-declared practices with transaction data (for
 ## 6. Scalability
 
 - The country index covers 158 countries and updates with one command (`python src/build_country_index.py`).
-- The inclusion model can be retrained on Global Findex individual data to cover more countries, including Liberia and Nigeria.
+- To cover more countries, including Liberia and Nigeria, a new model can be trained on Global Findex 2025 individual data (141 economies). It would be a separate model, tested before use: that survey has fewer questions and also counts mobile money accounts (see [docs/model_card.md](model_card.md)).
 - A fintech can plug the score into its onboarding through an API.
 
 ## 7. Limits
